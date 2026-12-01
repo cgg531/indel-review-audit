@@ -1,0 +1,5 @@
+ref_pct_full,reference_calls_reviewed,delta_reviews,true_positives,delta_tp,delta_fp,delta_f1_pp,reviews_per_recovery
+0.1 (default),18630,,9219,,,0.0,
+0.2,37303,18673,9344,125,49,0.47,149
+0.3,56025,37395,9388,169,70,0.61,221
+0.5,93366,74736,9403,184,76,0.67,406

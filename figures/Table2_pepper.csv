@@ -1,0 +1,12 @@
+quantity,count
+proposed_alleles_read_supported,58
+proposals_matching_truth_allele,50
+nonreference_calls_baseline_arm,0
+nonreference_calls_injection_arm,15
+correct_calls_among_injected,14
+recovery_among_truth_matching,14/50 = 28.0%
+precision_among_emitted_calls,14/15 = 93.3%
+injected_site_call_rate,15/58 = 25.9%
+run_wide_candidates,27028
+run_wide_nonreference_calls,15130
+run_wide_call_rate,15130/27028 = 56.0%

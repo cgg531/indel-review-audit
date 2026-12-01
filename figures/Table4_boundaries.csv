@@ -1,0 +1,8 @@
+dimension,supported_here,not_supported
+Caller,"Clair3 v2.0.2, candidate BED inspected directly","Other two-stage callers; the PEPPER pilot (58 sites, one chromosome) shows the structure is not unique but does not quantify it"
+Platform,ONT SUP and HAC; one PacBio HiFi configuration,"HiFi broadly: the single HiFi set had 9.6% not-centre-judged and 17.2% recovery, confounded with its lower error rate"
+Coverage,20-82x,"Below 20x; the high-coverage points change individual and alignment source, so a plateau is not established"
+Individuals,Four GIAB individuals; three from one family,"Population variation; pooled rates are summaries of 7,636 unique loci, I2 = 82.2%"
+Regions,chr20/21/22 within GIAB confident regions,"Repeats and low-confidence regions, where indel error concentrates and which the confident BED excludes"
+Raw signal,Callers without dwell-time input,Clair3 v2 with mv tags; direction of bias unknown
+Matching,"vcfeval, sample-specific noinconsistent.bed",Alternative truth versions or representation-aware matchers such as vcfdist
