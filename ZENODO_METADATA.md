@@ -105,8 +105,9 @@ Use the **concept DOI** in the manuscript if you expect to update the record;
 otherwise the version DOI is fine. Either way, note it down:
 
 ```
-Data DOI:  10.5281/zenodo.______
-Code:      v1.0.0  (commit 4b81170)
+Data DOI:  10.5281/zenodo.24725790  (concept: 10.5281/zenodo.24725789)
+Code:      v1.0.0  (commit fb690d5)
+Record:    https://zenodo.org/record/24725790
 ```
 
 ---
