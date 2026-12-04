@@ -10,9 +10,13 @@ New scheme (v2), four classes:
 import csv
 import glob
 import os
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bisect
 
-B = r"C:\Users\Lenovo\Documents\deepseek-harness\default-workspace"
+import _paths  # noqa: E402
+B = _paths.root()
+
 
 SPECS = [
     ("HG001_chr20_SUP_60x",  "hg001-chr20",  "calls15",      "results/miss_all_hg001_outcomes.csv",      "chr20"),

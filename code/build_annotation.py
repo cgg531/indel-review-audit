@@ -10,8 +10,10 @@ import csv
 import gzip
 import os
 import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import _paths  # noqa: E402
+BASE = _paths.root()
 
-BASE = r"C:\Users\Lenovo\Documents\deepseek-harness\default-workspace"
 
 REFS = {
     "chr20": os.path.join(BASE, "hg002-modern", "data", "GRCh38_no_alt_chr20.fa"),
@@ -112,7 +114,7 @@ for label, sample, chem, depth, d, pile, outc, chrom in SPECS:
             n += 1
     print(f"{label}: {n}", file=sys.stderr)
 
-out = os.path.join(BASE, "annotation_set.csv")
+out = _paths.find("annotation_set.csv")
 fields = ["dataset", "sample", "chemistry", "depth", "chrom", "pos", "ref", "alt",
           "fa_baseline", "pileup_gq", "pileup_dp", "pileup_af", "pileup_filter",
           "hp_len", "indel_len", "recovered"]

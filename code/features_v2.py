@@ -2,11 +2,17 @@
 """Corrected feature analysis: v2 class, full GQ bins, univariate AUC."""
 import csv
 import os
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from collections import defaultdict
 
-B = r"C:\Users\Lenovo\Documents\deepseek-harness\default-workspace"
-ANN = os.path.join(B, "annotation_set.csv")
-CLS = os.path.join(B, "results_v2", "per_site_classification_v2.csv")
+import _paths  # noqa: E402
+B = _paths.root()
+
+ANN = _paths.find("annotation_set_v4.csv")
+if not os.path.exists(ANN):
+    ANN = _paths.find("annotation_set.csv")
+CLS = os.path.join(_paths.results(), "per_site_classification_v4.csv")
 
 ann = {}
 for r in csv.DictReader(open(ANN, encoding="utf-8-sig")):

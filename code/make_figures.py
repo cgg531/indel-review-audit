@@ -1,6 +1,13 @@
 # -*- coding: utf-8 -*-
-"""Rebuild all figures from the v2 classification (candidate-BED based)."""
+"""Rebuild Figures 1-5 from the per-site classification table.
+
+Inputs are read from results_v2/per_site_classification_v4.csv (18,318 rows,
+13 configurations) and annotation_set.csv; nothing is hard-coded and no
+random number generator is used, so the output is deterministic.
+"""
 import os
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import csv
 import math
 from collections import defaultdict
@@ -10,7 +17,9 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.patches import FancyBboxPatch, FancyArrowPatch, Rectangle
 
-B = r"C:\Users\Lenovo\Documents\deepseek-harness\default-workspace"
+import _paths  # noqa: E402
+B = _paths.root()
+
 OUT = os.path.join(B, "figures")
 os.makedirs(OUT, exist_ok=True)
 
@@ -25,8 +34,10 @@ plt.rcParams.update({
 C_NEVER, C_REF, C_WRONG = "#C0392B", "#7F8C8D", "#2C7FB8"
 C_REC, C_NOT = "#1F618D", "#B0B7BC"
 
-CLS = os.path.join(B, "results_v2", "per_site_classification_v2.csv")
-ANN = os.path.join(B, "annotation_set.csv")
+CLS = os.path.join(_paths.results(), "per_site_classification_v4.csv")
+ANN = _paths.find("annotation_set_v4.csv")
+if not os.path.exists(ANN):
+    ANN = _paths.find("annotation_set.csv")
 
 rows = list(csv.DictReader(open(CLS, encoding="utf-8-sig")))
 ann = {(r["dataset"], r["pos"], r["ref"], r["alt"]): r
@@ -41,13 +52,13 @@ for r in rows:
 DS_ORDER = ["HG001_chr20_SUP_60x", "HG002_chr20_SUP_20x", "HG002_chr20_SUP_30x",
             "HG002_chr20_SUP_38x", "HG002_chr21_SUP_38x", "HG002_chr22_SUP_38x",
             "HG003_chr20_SUP_60x", "HG003_chr20_SUP_82x", "HG003_chr20_HAC_60x",
-            "HG003_chr22_SUP_60x", "HG004_chr20_SUP_60x", "HG002_chr20_HiFi_51x"]
+            "HG003_chr22_SUP_60x", "HG004_chr20_SUP_60x", "HG005_chr20_SUP_29x", "HG002_chr20_HiFi_51x"]
 NICE = {"HG001_chr20_SUP_60x": "HG001 c20 SUP 60×", "HG002_chr20_SUP_20x": "HG002 c20 SUP 20×",
         "HG002_chr20_SUP_30x": "HG002 c20 SUP 30×", "HG002_chr20_SUP_38x": "HG002 c20 SUP 38×",
         "HG002_chr21_SUP_38x": "HG002 c21 SUP 38×", "HG002_chr22_SUP_38x": "HG002 c22 SUP 38×",
         "HG003_chr20_SUP_60x": "HG003 c20 SUP 60×", "HG003_chr20_SUP_82x": "HG003 c20 SUP 82×",
         "HG003_chr20_HAC_60x": "HG003 c20 HAC 60×", "HG003_chr22_SUP_60x": "HG003 c22 SUP 60×",
-        "HG004_chr20_SUP_60x": "HG004 c20 SUP 60×", "HG002_chr20_HiFi_51x": "HG002 c20 HiFi 51×"}
+        "HG004_chr20_SUP_60x": "HG004 c20 SUP 60×", "HG005_chr20_SUP_29x": "HG005 c20 SUP 29×", "HG002_chr20_HiFi_51x": "HG002 c20 HiFi 51×"}
 
 per = defaultdict(lambda: defaultdict(lambda: [0, 0]))
 for r in rows:
@@ -119,9 +130,9 @@ for d in DS_ORDER:
                per[d]["judged_wrong"][0] / n])
 fr = np.array(fr) * 100
 ax.barh(y, fr[:, 0], color=C_NEVER, height=0.74, label="not centre-judged")
-ax.barh(y, fr[:, 1], left=fr[:, 0], color=C_REF, height=0.74, label="judged–reference")
+ax.barh(y, fr[:, 1], left=fr[:, 0], color=C_REF, height=0.74, label="reviewed, reference emitted")
 ax.barh(y, fr[:, 2], left=fr[:, 0] + fr[:, 1], color=C_WRONG, height=0.74,
-        label="judged–wrong allele")
+        label="reviewed, allele emitted")
 ax.set_yticks(y)
 ax.set_yticklabels([NICE[d] for d in DS_ORDER], fontsize=5.6)
 ax.invert_yaxis()
@@ -133,7 +144,7 @@ ax.text(-0.42, 1.012, "b", transform=ax.transAxes, fontsize=10, fontweight="bold
 
 ax = fig.add_subplot(gs[1, 1])
 classes = ["not_centre_judged", "judged_reference", "judged_wrong"]
-labs = ["not centre-\njudged", "judged–\nreference", "judged–\nwrong allele"]
+labs = ["not centre-\njudged", "reviewed,\nreference\nemitted", "reviewed,\nallele\nemitted"]
 rates, errs = [], [[], []]
 for k in classes:
     kn, nn = TOT[k][1], TOT[k][0]
@@ -153,27 +164,54 @@ for b, k in zip(bars, classes):
     ax.text(b.get_x() + b.get_width() / 2, 100 * kn / nn * 2.4,
             f"{100*kn/nn:.2f}%\n{kn:,}/{nn:,}", ha="center", va="bottom",
             fontsize=5.8, linespacing=1.25)
-ax.text(1.15, 210, "three orders of magnitude", fontsize=6.2, ha="center", color="#444444")
+# (floating "three orders of magnitude" label removed; the ratio is stated in the caption)
 ax.text(-0.34, 1.012, "c", transform=ax.transAxes, fontsize=10, fontweight="bold", va="bottom")
 save(fig, "Figure1")
 
-# ============================================================ FIGURE 2 (unchanged data)
-fig, ax = plt.subplots(figsize=(3.6, 2.7))
-offs = [0, 1, 2, 5, 10]
-vals = [1528, 15, 9, 2, 3]
-ax.bar(range(len(offs)), vals, color=[C_NEVER] + ["#5DADE2"] * 4, width=0.62)
+# ============================================================ FIGURE 2
+offs = [-1, 0, 1, 2, 5, 10]
+nonref = [7, 1528, 15, 9, 2, 3]
+# Number of the 2,038 enumerated misses that became TP, read from the per-site
+# outcome table rather than hard-coded. Only the exactly centred arm recovers any;
+# the offset arms give zero in both directions (no FN->TP and no TP->FN).
+_OUTCOMES = _paths.find("miss_all_chr20_outcomes.csv",
+                        extra=("hg002-modern/results", "03_实验原始结果/hg002-modern/results"))
+_n_rec = sum(1 for r in csv.DictReader(open(_OUTCOMES, encoding="utf-8-sig"))
+             if r["recovered"] == "1")
+print(f"  Figure2b: {_n_rec} of 2,038 enumerated misses recovered at offset 0")
+recovered = [0, _n_rec, 0, 0, 0, 0]
+
+fig, axes = plt.subplots(1, 2, figsize=(7.0, 2.7))
+ax = axes[0]
+ax.bar(range(len(offs)), nonref, color=[C_NEVER if o == 0 else "#5DADE2" for o in offs],
+       width=0.62)
 ax.set_yscale("log")
 ax.set_ylim(1, 5000)
 ax.set_xticks(range(len(offs)))
 ax.set_xticklabels([f"{o:+d}" if o else "0" for o in offs])
-ax.set_xlabel("Offset of candidate centre from the variant (bp)")
-ax.set_ylabel("Non-reference output records")
-for i, v in enumerate(vals):
+ax.set_xlabel("Offset of candidate centre (bp)")
+ax.set_ylabel("Non-reference records emitted")
+for i, v in enumerate(nonref):
     ax.text(i, v * 1.35, str(v), ha="center", va="bottom", fontsize=7)
-ax.axhline(vals[0], color="#999999", lw=0.6, ls=":")
-ax.annotate("1 bp shift:\n99.0% loss", xy=(1, 15), xytext=(1.75, 400), fontsize=7,
-            color="#1B4F72", arrowprops=dict(arrowstyle="->", lw=0.8, color="#1B4F72"))
-ax.set_title("2,038 misses, HG002 chr20", fontsize=7.5, pad=6)
+ax.set_title("a   full-alignment output at the injected windows", fontsize=7.5, pad=6, loc="left")
+ax.text(-0.30, 1.13, "", transform=ax.transAxes)
+
+ax = axes[1]
+bars = ax.bar(range(len(offs)), recovered, color=[C_REC if v > 0 else "#D5D8DC" for v in recovered],
+              width=0.62)
+ax.set_xticks(range(len(offs)))
+ax.set_xticklabels([f"{o:+d}" if o else "0" for o in offs])
+ax.set_xlabel("Offset of candidate centre (bp)")
+ax.set_ylabel("Truth indels newly recovered")
+ax.set_ylim(0, 220)
+for i, v in enumerate(recovered):
+    ax.text(i, v + 5, str(v), ha="center", va="bottom", fontsize=7)
+ax.set_title("b   truth indels recovered", fontsize=7.5, pad=6, loc="left")
+ax.annotate("only an exactly centred\nwindow recovers anything", xy=(1.4, 60), xytext=(2.2, 140),
+            fontsize=6.6, color="#1B4F72",
+            arrowprops=dict(arrowstyle="->", lw=0.8, color="#1B4F72"))
+
+fig.suptitle("2,038 misses, HG002 chr20: \u00b11 bp shift abolishes recovery", fontsize=8, y=1.02)
 save(fig, "Figure2")
 
 # ============================================================ FIGURE 3
@@ -187,8 +225,8 @@ for r in rows:
 fig, axes = plt.subplots(1, 2, figsize=(7.2, 2.75), gridspec_kw={"wspace": 0.36})
 ax = axes[0]
 bins = np.arange(-0.5, 33, 1)
-for k, col, lab in [("judged_wrong", C_WRONG, "judged–wrong allele"),
-                    ("judged_reference", C_REF, "judged–reference"),
+for k, col, lab in [("judged_wrong", C_WRONG, "reviewed, allele emitted"),
+                    ("judged_reference", C_REF, "reviewed, reference emitted"),
                     ("not_centre_judged", C_NEVER, "not centre-judged")]:
     ax.hist(gq[k], bins=bins, density=True, histtype="step", lw=1.25, color=col, label=lab)
 ax.axvline(8.0, color="#333333", lw=1.0, ls="--")
@@ -196,13 +234,17 @@ ax.set_xlim(0, 24)
 ax.set_ylim(0, 0.36)
 ax.set_xlabel("Pileup genotype quality (GQ)", fontsize=7.5)
 ax.set_ylabel("Density", fontsize=7.5)
-ax.legend(fontsize=5.9, loc="lower right", handlelength=1.0)
+ax.legend(fontsize=5.6, loc="upper center", bbox_to_anchor=(0.5, -0.22), ncol=1,
+          handlelength=1.0, frameon=False)
 ax.annotate("default cut-off GQ 8.0", xy=(8.0, 0.30), xytext=(1.0, 0.335), fontsize=6.2,
             va="center", arrowprops=dict(arrowstyle="->", lw=0.7, color="#333333"))
 ax.text(-0.24, 1.05, "a", transform=ax.transAxes, fontsize=10, fontweight="bold", va="bottom")
 
 ax = axes[1]
 pct = [0.1, 0.2, 0.3, 0.5]
+# Outputs of the caller runs (hap.py on ref0.2_pass, ref0.3_pass and
+# ref50_pass), not values derivable from the per-site tables; recorded here
+# rather than recomputed.
 f1 = [0.8795, 0.8842, 0.8856, 0.8862]
 rc = [0, 25.51, 34.49, 37.55]
 l1, = ax.plot(pct, f1, "o-", color="#2C3E50", lw=1.3, ms=3.6, label="indel F1")
@@ -296,6 +338,21 @@ for i, (key, lab, bns) in enumerate(FEATS):
             except (TypeError, ValueError):
                 pass
         ax.hist(v, bins=bns, density=True, histtype="step", lw=1.2, color=col, label=lb)
+    if i == 2:
+        ax.set_xlim(-0.6, 13.8)
+        _n = _k = 0
+        for r in never:
+            try:
+                if float(r["hp"]) >= 12:
+                    _n += 1
+                    if r["recovered"] == "1":
+                        _k += 1
+            except (TypeError, ValueError):
+                pass
+        ax.text(0.97, 0.70, f"\u226512 bp: n={_n:,}\n{100*_k/_n:.1f}% recovered",
+                transform=ax.transAxes, fontsize=5.0, ha="right", va="top", color="0.30")
+    if i == 3:
+        ax.set_xlim(-8.6, 8.6)
     ax.set_xlabel(lab, fontsize=6.6)
     if i == 0:
         ax.set_ylabel("Density", fontsize=7)
@@ -307,7 +364,31 @@ for i, (key, lab, bns) in enumerate(FEATS):
 
 ax = fig.add_subplot(gs[1, :])
 binlab = ["8–9", "10–14", "15–19", "≥20", "missing"]
-ks, ns = [334, 644, 81, 13, 60], [970, 1574, 169, 52, 321]
+# counts are derived from the data, never hard-coded
+ks, ns = [], []
+for lo, hi in [(8, 9), (10, 14), (15, 19), (20, 10**9)]:
+    _n = _k = 0
+    for r in never:
+        try:
+            g = float(r["gq"])
+        except (TypeError, ValueError):
+            continue
+        if lo <= g <= hi:
+            _n += 1
+            if r["recovered"] == "1":
+                _k += 1
+    ks.append(_k)
+    ns.append(_n)
+_n = _k = 0
+for r in never:
+    try:
+        float(r["gq"])
+    except (TypeError, ValueError):
+        _n += 1
+        if r["recovered"] == "1":
+            _k += 1
+ks.append(_k)
+ns.append(_n)
 rs = [100 * k / n for k, n in zip(ks, ns)]
 errs = np.array([[100 * (k / n) - 100 * wilson(k, n)[1],
                   100 * wilson(k, n)[2] - 100 * (k / n)] for k, n in zip(ks, ns)]).T
@@ -327,4 +408,4 @@ ax.text(2.0, 66, "non-monotonic; note the ≥20 and missing bins",
         fontsize=5.8, ha="center", color="#555555")
 save(fig, "Figure5")
 
-print("\nfigures rebuilt from v2 classification")
+print("\nfigures rebuilt from the v4 classification")

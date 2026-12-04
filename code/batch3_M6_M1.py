@@ -4,10 +4,14 @@ import csv
 import glob
 import gzip
 import os
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bisect
 from collections import Counter
 
-B = r"C:\Users\Lenovo\Documents\deepseek-harness\default-workspace"
+import _paths  # noqa: E402
+B = _paths.root()
+
 BED_DIR = os.path.join(B, "hg002-modern", "calls", "tmp", "full_alignment_output", "candidate_bed")
 INJ = os.path.join(B, "hg002-modern", "results", "miss_all_chr20_outcomes.csv")
 

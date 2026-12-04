@@ -2,12 +2,16 @@
 """M2: clustering-aware uncertainty, unique loci, and per-dataset forest data."""
 import csv
 import os
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import math
 import random
 from collections import defaultdict
 
-B = r"C:\Users\Lenovo\Documents\deepseek-harness\default-workspace"
-P = os.path.join(B, "results_v2", "per_site_classification_v2.csv")
+import _paths  # noqa: E402
+B = _paths.root()
+
+P = os.path.join(_paths.results(), "per_site_classification_v4.csv")
 rows = list(csv.DictReader(open(P, encoding="utf-8-sig")))
 
 never = [r for r in rows if r["class_v2"] == "not_centre_judged"]
@@ -111,7 +115,7 @@ for d in sorted(by_ds):
     per.append((d, nn_, kk_, 100 * pp, 100 * ll, 100 * hh))
     print(f"{d:<24}{nn_:>7}{kk_:>6}{100*pp:>7.2f}%   {100*ll:.1f}-{100*hh:.1f}")
 
-with open(os.path.join(B, "results_v2", "per_dataset_forest.csv"), "w", newline="", encoding="utf-8") as fh:
+with open(os.path.join(_paths.results(), "per_dataset_forest.csv"), "w", newline="", encoding="utf-8") as fh:
     w = csv.writer(fh)
     w.writerow(["dataset", "n_never_judged", "recovered", "rate_pct", "ci_lo", "ci_hi"])
     for row in per:
